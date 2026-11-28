@@ -1,0 +1,55 @@
+[package]
+name = "quadriflow-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "A Rust port of QuadriFlow, a scalable and robust quadrangulation method"
+license-file = "LICENSE"
+readme = "README.md"
+keywords = ["quadrangulation", "remeshing", "mesh", "geometry", "wasm"]
+categories = ["algorithms", "graphics", "wasm"]
+exclude = ["/docs", "/.github"]
+
+# wasm-opt flags for `wasm-pack build --profile wasm-release`.
+[package.metadata.wasm-pack.profile.custom]
+wasm-opt = ["-Oz"]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# The port keeps the index loops and long argument lists of the original.
+[lints.clippy]
+needless_range_loop = "allow"
+too_many_arguments = "allow"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "quadriflow"
+path = "src/main.rs"
+
+# Used by `wasm-pack build --profile wasm-release`.
+[profile.wasm-release]
+inherits = "release"
+lto = true
+codegen-units = 1
+
+[dependencies]
+batsat = "0.6"
+faer = { version = "0.24", default-features = false, features = ["std", "sparse-linalg"] }
+log = "0.4"
+rayon = "1"
+rustc-hash = "2"
+web-time = "1"
+
+# Keep the version in sync with faer above.
+# faer's own thread pool (spindle) does not build for WebAssembly.
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+faer = { version = "0.24", default-features = false, features = ["rayon"] }
+mimalloc = "0.1"
+
+[target.'cfg(all(target_family = "wasm", target_os = "unknown"))'.dependencies]
+console_error_panic_hook = "0.1"
+console_log = "1"
+wasm-bindgen = "0.2"

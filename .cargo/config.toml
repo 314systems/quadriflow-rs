@@ -1,0 +1,3 @@
+# simd128 lets faer use WebAssembly SIMD (supported by all major browsers).
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]
